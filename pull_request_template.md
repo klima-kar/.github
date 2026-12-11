@@ -13,7 +13,7 @@
 
 ## Pliki bramki
 
-<!-- Zmienione pliki kontroli (plik bazowy zapadki, wyjątki, hooki, REVIEW.md, komenda weryfikacji, workflowy CI, ten szablon):
+<!-- Zmienione pliki kontroli (plik bazowy zapadki, wyjątki, hooki, komenda weryfikacji, workflowy CI, ten szablon):
      który i co się w nim zmienia. Brak: „nie dotyczy”. -->
 
 ## Ryzyko i wycofanie
