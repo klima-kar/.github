@@ -1,0 +1,6 @@
+bin/verify
+pyproject.toml
+package.json
+.prettierrc.json
+.github/docs-budget.json
+.github/gate-files
