@@ -1,0 +1,4 @@
+{
+  "extra_forbidden_patterns": ["*.md"],
+  "allow_names": ["/AGENTS.md", "/README.md"]
+}
