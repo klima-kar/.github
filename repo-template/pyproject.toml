@@ -1,0 +1,17 @@
+[project]
+name = "PROJECT"
+version = "0"
+requires-python = ">=3.12"
+
+[dependency-groups]
+dev = ["ruff==0.17.8", "shellcheck-py>=0.11"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B905", "E501", "E741"]

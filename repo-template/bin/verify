@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")/.."
+
+mode=${1:-full}
+case $mode-$# in
+  full-0 | full-1 | fast-1 | format-1) ;;
+  *)
+    echo "usage: bin/verify [full | fast | format]: everything CI checks | only the tests | fix the layout" >&2
+    exit 2
+    ;;
+esac
+
+tests() { uv run --locked --quiet python -m unittest discover tests; }
+ruff() { uv run --locked --quiet ruff "$@"; }
+files() { git ls-files --cached --others --exclude-standard "$@"; }
+
+if [ "$mode" = fast ]; then
+  tests
+  exit
+fi
+
+mapfile -t scripts < <(files '*.sh' bin/verify)
+mapfile -t javascript < <(files '*.js' '*.mjs')
+if [ ${#javascript[@]} -gt 0 ]; then
+  [ node_modules/.package-lock.json -nt package-lock.json ] || npm ci --silent --no-audit --no-fund
+fi
+
+if [ "$mode" = format ]; then
+  ruff check --fix .
+  ruff format .
+  [ ${#javascript[@]} = 0 ] || npx prettier --write --log-level warn "${javascript[@]}"
+  exit
+fi
+
+ruff check .
+ruff format --check .
+uv run --locked --quiet shellcheck "${scripts[@]}"
+if [ ${#javascript[@]} -gt 0 ]; then
+  npx prettier --check --log-level warn "${javascript[@]}"
+  printf '%s\0' "${javascript[@]}" | xargs -0 -n1 node --check
+fi
+tests
+
+if [ -z "${CI:-}" ]; then
+  guards=${XDG_CACHE_HOME:-$HOME/.cache}/platform-ci
+  if [ -d "$guards" ]; then
+    git -C "$guards" pull --quiet --ff-only || echo "platform-ci: not refreshed (offline?)" >&2
+  else
+    git clone --quiet --depth 1 https://github.com/klima-kar/platform-ci "$guards"
+  fi
+  "$guards/actions/guards/guards" . --base origin/main
+fi
