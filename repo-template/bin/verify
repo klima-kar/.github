@@ -45,7 +45,11 @@ tests
 if [ -z "${CI:-}" ]; then
   guards=${XDG_CACHE_HOME:-$HOME/.cache}/platform-ci
   if [ -d "$guards" ]; then
-    git -C "$guards" pull --quiet --ff-only || echo "platform-ci: not refreshed (offline?)" >&2
+    {
+      flock -o "$guards" git -C "$guards" fetch --quiet origin main &&
+        flock -o "$guards" git -C "$guards" reset --quiet --hard origin/main
+    } ||
+      echo "platform-ci: not refreshed (offline?)" >&2
   else
     git clone --quiet --depth 1 https://github.com/klima-kar/platform-ci "$guards"
   fi
